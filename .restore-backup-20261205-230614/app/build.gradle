@@ -1,0 +1,19 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'br.com.rodolpho.okr'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'br.com.rodolpho.okr'
+        minSdk 26
+        targetSdk 35
+        versionCode 7
+        versionName '1.6.0'
+        testInstrumentationRunner 'androidx.test.runner.AndroidJUnitRunner'
+    }
+    testOptions { unitTests.returnDefaultValues = true }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
