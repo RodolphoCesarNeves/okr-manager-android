@@ -1,4 +1,5 @@
 <resources>
     <color name="color_primary">#122A4A</color>
     <color name="color_accent">#2E8FA1</color>
+    <color name="okr_icon_background">#14223A</color>
 </resources>
