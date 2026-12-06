@@ -30,7 +30,6 @@ public class OkrAnalyticsTest {
         assertEquals(Arrays.asList(2028,2027,2026,2024),OkrAnalytics.availableYears(records,2028,2027));
     }
 
-
     @Test public void comparesYearWithPreviousYearInPercentagePointsAndCounts() {
         List<OkrRecord> records=Arrays.asList(
                 record("A",2025,"Sim",false), record("B",2025,"Pendente",false),
@@ -54,6 +53,9 @@ public class OkrAnalyticsTest {
     }
 
     private OkrRecord record(String name,int year,String status,boolean deleted){
-        OkrRecord record=new OkrRecord(name,"","Saúde",status,"",year); record.deleted=deleted; return record;
+        OkrRecord record=new OkrRecord(name,"","Saúde",status,"",year);
+        record.status=status; // Represents an already-edited/imported record in this fixture.
+        record.deleted=deleted;
+        return record;
     }
 }
