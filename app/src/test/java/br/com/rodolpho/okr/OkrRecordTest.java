@@ -28,4 +28,32 @@ public class OkrRecordTest {
         assertEquals(123456L,restored.createdAt);
         assertEquals("Pendente",restored.status);
     }
+
+    @Test public void rollForwardCreatesNewYearCopyAndPreservesSource() throws Exception {
+        OkrRecord source=new OkrRecord("Aprender inglês","Estudar diariamente","Educação","Não","Manter observações",2026);
+        source.keyResults="KR1\\nKR2";
+        long originalUpdatedAt=source.updatedAt;
+        OkrRecord copy=OkrRecord.copyForNextYear(source);
+        assertNotEquals(source.id,copy.id);
+        assertEquals(2026,source.year);
+        assertEquals("Não",source.status);
+        assertEquals(originalUpdatedAt,source.updatedAt);
+        assertEquals(2027,copy.year);
+        assertEquals("Não",copy.status);
+        assertEquals(source.objective,copy.objective);
+        assertEquals(source.process,copy.process);
+        assertEquals(source.area,copy.area);
+        assertEquals(source.notes,copy.notes);
+        assertEquals(source.keyResults,copy.keyResults);
+        assertEquals(source.id,copy.rolledFromId);
+    }
+
+    @Test public void rollForwardSourceSurvivesJsonRoundTrip() throws Exception {
+        OkrRecord source=new OkrRecord("Objetivo","Processo","Saúde","Não","Notas",2026);
+        OkrRecord copy=OkrRecord.copyForNextYear(source);
+        OkrRecord restored=OkrRecord.fromJson(new JSONObject(copy.toJson().toString()));
+        assertEquals(source.id,restored.rolledFromId);
+        assertEquals(2027,restored.year);
+        assertEquals("Não",restored.status);
+    }
 }
