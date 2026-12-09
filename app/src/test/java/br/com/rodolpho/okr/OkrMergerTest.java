@@ -68,7 +68,8 @@ public class OkrMergerTest {
         OkrMerger.validate(db("[{\"id\":\"a\",\"objective\":\"A\",\"status\":\"Finalizado\"}]").put("schemaVersion",1));
     }
     @Test public void mergePreservesAnnualRollForwardOrigin() throws Exception {
-        OkrRecord source=new OkrRecord("Meta anual","Plano","Finanças","Não","Notas",2026);
+        OkrRecord source=new OkrRecord("Meta anual","Plano","Finanças","Pendente","Notas",2026);
+        source.status="Não";
         OkrRecord copy=OkrRecord.copyForNextYear(source);
         JSONObject snapshot=db("["+copy.toJson().toString()+"]");
         JSONObject merged=OkrMerger.merge(snapshot,db("[]"));
