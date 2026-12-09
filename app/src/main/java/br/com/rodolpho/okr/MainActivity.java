@@ -186,6 +186,7 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("Atualizar situação").setItems(statuses,(d,w)->{
             String next=statuses[w];
             if("Não".equals(next)){
+                if(r.year>=2200){applyStatus(r,"Não");toast("O OKR foi marcado como não atingido, mas não pode ser tombado após 2200.");return;}
                 new AlertDialog.Builder(this).setTitle("OKR não atingida")
                     .setMessage("Deseja copiar este objetivo para "+(r.year+1)+"? O registro deste ano continuará como Não atingido, sem alterações.")
                     .setNegativeButton("Não, manter somente neste ano",(dialog,which)->applyStatus(r,"Não"))
