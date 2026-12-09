@@ -37,6 +37,7 @@ public class OkrRecord {
     /** Creates a new annual record while keeping the source record untouched. */
     public static OkrRecord copyForNextYear(OkrRecord source) {
         OkrRecord copy=new OkrRecord(source.objective,source.process,source.area,source.status,source.notes,source.year+1);
+        copy.status=source.status;
         copy.keyResults=source.keyResults;
         copy.rolledFromId=source.id;
         return copy;
