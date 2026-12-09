@@ -76,6 +76,6 @@ public class OkrMergerTest {
         OkrRecord restored=OkrRecord.fromJson(merged.getJSONArray("records").getJSONObject(0));
         assertEquals(source.id,restored.rolledFromId);
         assertEquals(2027,restored.year);
-        assertEquals("Não",restored.status);
+        assertEquals("Pendente",restored.status);
     }
 }
