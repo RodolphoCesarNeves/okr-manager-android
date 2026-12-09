@@ -50,7 +50,8 @@ public class OkrRecordTest {
     }
 
     @Test public void rollForwardSourceSurvivesJsonRoundTrip() throws Exception {
-        OkrRecord source=new OkrRecord("Objetivo","Processo","Saúde","Não","Notas",2026);
+        OkrRecord source=new OkrRecord("Objetivo","Processo","Saúde","Pendente","Notas",2026);
+        source.status="Não";
         OkrRecord copy=OkrRecord.copyForNextYear(source);
         OkrRecord restored=OkrRecord.fromJson(new JSONObject(copy.toJson().toString()));
         assertEquals(source.id,restored.rolledFromId);
