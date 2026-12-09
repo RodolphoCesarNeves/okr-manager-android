@@ -185,10 +185,10 @@ public class MainActivity extends Activity {
     private void changeStatus(OkrRecord r){
         new AlertDialog.Builder(this).setTitle("Atualizar situação").setItems(statuses,(d,w)->{
             String next=statuses[w];
-            if("Não".equals(next)){
+            if("Não".equals(next) && !"Não".equals(r.status)){
                 if(r.year>=2200){applyStatus(r,"Não");toast("O OKR foi marcado como não atingido, mas não pode ser tombado após 2200.");return;}
                 new AlertDialog.Builder(this).setTitle("OKR não atingida")
-                    .setMessage("Deseja copiar este objetivo para "+(r.year+1)+"? O registro deste ano continuará como Não atingido, sem alterações.")
+                    .setMessage("Deseja copiar este objetivo para "+(r.year+1)+"? O registro de origem ficará como Não atingido e a cópia começará como Pendente.")
                     .setNegativeButton("Não, manter somente neste ano",(dialog,which)->applyStatus(r,"Não"))
                     .setPositiveButton("Sim, tombar para "+(r.year+1),(dialog,which)->{
                         applyStatus(r,"Não");
@@ -196,10 +196,22 @@ public class MainActivity extends Activity {
                         if(hasRollForward(r)){toast("Este objetivo já foi tombado para "+(r.year+1)+".");return;}
                         OkrRecord copy=OkrRecord.copyForNextYear(r);
                         records.add(copy);saveLocal();selectYear(copy.year);
-                        toast("Cópia criada para "+copy.year+". O histórico original foi preservado.");
+                        toast("Cópia pendente criada para "+copy.year+". O histórico original foi preservado.");
                     }).show();
             } else applyStatus(r,next);
         }).setNegativeButton("Cancelar",null).show();
+    }
+    private void promptRollForward(OkrRecord r) {
+        if(r.year>=2200){toast("Não é possível tombar objetivos após 2200.");return;}
+        new AlertDialog.Builder(this).setTitle("OKR não atingida")
+            .setMessage("Deseja copiar este objetivo para "+(r.year+1)+"? O registro de origem permanecerá como Não atingido. A cópia começará como Pendente.")
+            .setNegativeButton("Não, manter somente neste ano",null)
+            .setPositiveButton("Sim, tombar para "+(r.year+1),(dialog,which)->{
+                if(hasRollForward(r)){toast("Este objetivo já foi tombado para "+(r.year+1)+".");return;}
+                OkrRecord copy=OkrRecord.copyForNextYear(r);
+                records.add(copy);saveLocal();selectYear(copy.year);
+                toast("Cópia pendente criada para "+copy.year+". O histórico original foi preservado.");
+            }).show();
     }
     private void applyStatus(OkrRecord r,String status){
         r.status=status;r.updatedAt=System.currentTimeMillis();saveLocal();render();
@@ -220,7 +232,10 @@ public class MainActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("Editar OKR").setView(sc).setNegativeButton("Cancelar",null).setPositiveButton("Salvar alterações",(d,w)->{
             String value=o.getText().toString().trim();int yr;try{yr=Integer.parseInt(y.getText().toString().trim());if(yr<2000||yr>2200)throw new Exception();}catch(Exception ex){toast("Ano inválido. Edite novamente.");return;}
             if(value.isEmpty()){toast("O nome da OKR não pode ficar vazio.");return;}
-            r.objective=value;r.process=p.getText().toString().trim();r.keyResults=k.getText().toString().trim();r.notes=n.getText().toString().trim();r.year=yr;r.area=a.getSelectedItem().toString();r.status=st.getSelectedItem().toString();r.updatedAt=System.currentTimeMillis();saveLocal();render();toast("OKR atualizada com sucesso.");
+            String previousStatus=r.status;
+            String nextStatus=st.getSelectedItem().toString();
+            r.objective=value;r.process=p.getText().toString().trim();r.keyResults=k.getText().toString().trim();r.notes=n.getText().toString().trim();r.year=yr;r.area=a.getSelectedItem().toString();r.status=nextStatus;r.updatedAt=System.currentTimeMillis();saveLocal();render();toast("OKR atualizada com sucesso.");
+            if("Não".equals(nextStatus) && !"Não".equals(previousStatus))promptRollForward(r);
         }).show();
     }
     private void deleteRecord(OkrRecord r){new AlertDialog.Builder(this).setTitle("Excluir objetivo?").setMessage("O objetivo será removido da lista e a exclusão será propagada na próxima sincronização.").setNegativeButton("Cancelar",null).setPositiveButton("Excluir",(d,w)->{r.deleted=true;r.updatedAt=System.currentTimeMillis();saveLocal();render();}).show();}
