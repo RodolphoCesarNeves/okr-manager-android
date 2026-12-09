@@ -67,4 +67,15 @@ public class OkrMergerTest {
     @Test(expected=org.json.JSONException.class) public void rejectsUnknownStatus() throws Exception {
         OkrMerger.validate(db("[{\"id\":\"a\",\"objective\":\"A\",\"status\":\"Finalizado\"}]").put("schemaVersion",1));
     }
+    @Test public void mergePreservesAnnualRollForwardOrigin() throws Exception {
+        OkrRecord source=new OkrRecord("Meta anual","Plano","Finanças","Pendente","Notas",2026);
+        source.status="Não";
+        OkrRecord copy=OkrRecord.copyForNextYear(source);
+        JSONObject snapshot=db("["+copy.toJson().toString()+"]");
+        JSONObject merged=OkrMerger.merge(snapshot,db("[]"));
+        OkrRecord restored=OkrRecord.fromJson(merged.getJSONArray("records").getJSONObject(0));
+        assertEquals(source.id,restored.rolledFromId);
+        assertEquals(2027,restored.year);
+        assertEquals("Não",restored.status);
+    }
 }

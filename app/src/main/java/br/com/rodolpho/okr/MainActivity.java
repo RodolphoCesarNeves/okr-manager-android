@@ -182,7 +182,34 @@ public class MainActivity extends Activity {
     }
     private void stat(LinearLayout parent,String label,String value,int color){LinearLayout c=card();c.setPadding(dp(10),dp(11),dp(8),dp(11));TextView v=text(value,21,color);v.setTypeface(null,Typeface.BOLD);c.addView(v);TextView l=text(label,8,MUTED);l.setTypeface(null,Typeface.BOLD);c.addView(l);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1);p.setMargins(dp(2),0,dp(2),0);parent.addView(c,p);}
     private void saveRecord(){String obj=objective.getText().toString().trim();if(obj.isEmpty()){objective.setError("Informe o nome da OKR");return;}int yr;try{yr=Integer.parseInt(yearInput.getText().toString().trim());if(yr<2000||yr>2200)throw new Exception();}catch(Exception ex){yearInput.setError("Informe um ano entre 2000 e 2200");return;}OkrRecord r=new OkrRecord(obj,process.getText().toString().trim(),area.getSelectedItem().toString(),"Pendente",notes.getText().toString().trim(),yr);r.keyResults=keyResults.getText().toString().trim();records.add(r);selectYear(yr);saveLocal();objective.setText("");process.setText("");keyResults.setText("");notes.setText("");yearInput.setText(String.valueOf(selectedYear));render();toast("OKR cadastrada como PENDENTE.");}
-    private void changeStatus(OkrRecord r){new AlertDialog.Builder(this).setTitle("Atualizar situação").setItems(statuses,(d,w)->{r.status=statuses[w];r.updatedAt=System.currentTimeMillis();saveLocal();render();}).setNegativeButton("Cancelar",null).show();}
+    private void changeStatus(OkrRecord r){
+        new AlertDialog.Builder(this).setTitle("Atualizar situação").setItems(statuses,(d,w)->{
+            String next=statuses[w];
+            if("Não".equals(next)){
+                if(r.year>=2200){applyStatus(r,"Não");toast("O OKR foi marcado como não atingido, mas não pode ser tombado após 2200.");return;}
+                new AlertDialog.Builder(this).setTitle("OKR não atingida")
+                    .setMessage("Deseja copiar este objetivo para "+(r.year+1)+"? O registro deste ano continuará como Não atingido, sem alterações.")
+                    .setNegativeButton("Não, manter somente neste ano",(dialog,which)->applyStatus(r,"Não"))
+                    .setPositiveButton("Sim, tombar para "+(r.year+1),(dialog,which)->{
+                        applyStatus(r,"Não");
+                        if(r.year>=2200){toast("Não é possível criar um registro após 2200.");return;}
+                        if(hasRollForward(r)){toast("Este objetivo já foi tombado para "+(r.year+1)+".");return;}
+                        OkrRecord copy=OkrRecord.copyForNextYear(r);
+                        records.add(copy);saveLocal();selectYear(copy.year);
+                        toast("Cópia criada para "+copy.year+". O histórico original foi preservado.");
+                    }).show();
+            } else applyStatus(r,next);
+        }).setNegativeButton("Cancelar",null).show();
+    }
+    private void applyStatus(OkrRecord r,String status){
+        r.status=status;r.updatedAt=System.currentTimeMillis();saveLocal();render();
+        toast("Situação atualizada: "+displayStatus(status)+".");
+    }
+    private boolean hasRollForward(OkrRecord source){
+        for(OkrRecord candidate:records)
+            if(!candidate.deleted && source.id.equals(candidate.rolledFromId) && candidate.year==source.year+1)return true;
+        return false;
+    }
     private void editRecord(OkrRecord r){
         LinearLayout box=column();box.setPadding(dp(18),dp(8),dp(18),0);
         EditText o=field("Nome da OKR / objetivo"),p=field("Processo / como alcançar"),k=field("Resultados-chave (um por linha)"),n=field("Observações"),y=field("Ano");
@@ -230,9 +257,9 @@ public class MainActivity extends Activity {
     private EditText field(String hint){EditText e=new EditText(this);e.setHint(hint);e.setTextSize(13);e.setTextColor(INK);e.setHintTextColor(Color.rgb(150,160,174));e.setPadding(dp(13),dp(9),dp(13),dp(9));e.setBackground(bg(Color.rgb(247,249,252),11));LinearLayout.LayoutParams p=margin(-1,-2,0,dp(8),0,0);e.setLayoutParams(p);return e;}
     private Spinner spinner(String[] values){Spinner s=new Spinner(this);ArrayAdapter<String>a=new ArrayAdapter<>(this,android.R.layout.simple_spinner_dropdown_item,values);s.setAdapter(a);s.setBackground(bg(Color.rgb(247,249,252),10));return s;}
     private View labeled(String title,Spinner s){LinearLayout l=column();TextView t=text(title,9,MUTED);t.setTypeface(null,Typeface.BOLD);l.addView(t);l.addView(s);return l;}
-    private Button primaryButton(String label){Button b=new Button(this);b.setText(label);b.setTextColor(WHITE);b.setTextSize(12);b.setTypeface(null,Typeface.BOLD);b.setAllCaps(false);b.setBackground(bg(NAVY,12));return b;}
-    private void actionButton(LinearLayout parent,String label,int color,View.OnClickListener listener){Button b=primaryButton(label);b.setTextSize(11);b.setBackground(bg(color,12));b.setOnClickListener(listener);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(46),1);p.setMargins(dp(3),0,dp(3),0);parent.addView(b,p);}
-    private void smallButton(LinearLayout parent,String label,View.OnClickListener listener){Button b=new Button(this);b.setText(label);b.setTextSize(10);b.setTextColor(BLUE);b.setAllCaps(false);b.setMinHeight(0);b.setMinimumHeight(0);b.setPadding(dp(5),0,dp(5),0);b.setBackgroundColor(Color.TRANSPARENT);b.setOnClickListener(listener);parent.addView(b,new LinearLayout.LayoutParams(0,dp(38),1));}
+    private Button primaryButton(String label){Button b=new Button(this);b.setText(label);b.setTextColor(WHITE);b.setTextSize(14);b.setTypeface(null,Typeface.BOLD);b.setAllCaps(false);b.setMinHeight(dp(48));b.setPadding(dp(14),dp(8),dp(14),dp(8));b.setBackground(bg(NAVY,12));return b;}
+    private void actionButton(LinearLayout parent,String label,int color,View.OnClickListener listener){Button b=primaryButton(label);b.setTextSize(13);b.setBackground(bg(color,12));b.setOnClickListener(listener);LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,dp(46),1);p.setMargins(dp(3),0,dp(3),0);parent.addView(b,p);}
+    private void smallButton(LinearLayout parent,String label,View.OnClickListener listener){Button b=new Button(this);b.setText(label);b.setTextSize(12);b.setTypeface(null,Typeface.BOLD);b.setTextColor(BLUE);b.setAllCaps(false);b.setMinHeight(0);b.setMinimumHeight(0);b.setPadding(dp(8),0,dp(8),0);b.setBackground(bg(Color.rgb(232,239,249),10));b.setOnClickListener(listener);parent.addView(b,new LinearLayout.LayoutParams(0,dp(38),1));}
     private GradientDrawable bg(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
     private LinearLayout.LayoutParams margin(int w,int h,int l,int t,int r,int b){LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(w,h);p.setMargins(dp(l),dp(t),dp(r),dp(b));return p;}
     private int dp(int v){return (int)(v*getResources().getDisplayMetrics().density+.5f);}
