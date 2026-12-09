@@ -40,7 +40,7 @@ public class OkrRecordTest {
         assertEquals("Não",source.status);
         assertEquals(originalUpdatedAt,source.updatedAt);
         assertEquals(2027,copy.year);
-        assertEquals("Não",copy.status);
+        assertEquals("Pendente",copy.status);
         assertEquals(source.objective,copy.objective);
         assertEquals(source.process,copy.process);
         assertEquals(source.area,copy.area);
@@ -56,6 +56,6 @@ public class OkrRecordTest {
         OkrRecord restored=OkrRecord.fromJson(new JSONObject(copy.toJson().toString()));
         assertEquals(source.id,restored.rolledFromId);
         assertEquals(2027,restored.year);
-        assertEquals("Não",restored.status);
+        assertEquals("Pendente",restored.status);
     }
 }
