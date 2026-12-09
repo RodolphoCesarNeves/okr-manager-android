@@ -30,7 +30,8 @@ public class OkrRecordTest {
     }
 
     @Test public void rollForwardCreatesNewYearCopyAndPreservesSource() throws Exception {
-        OkrRecord source=new OkrRecord("Aprender inglês","Estudar diariamente","Educação","Não","Manter observações",2026);
+        OkrRecord source=new OkrRecord("Aprender inglês","Estudar diariamente","Educação","Pendente","Manter observações",2026);
+        source.status="Não";
         source.keyResults="KR1\\nKR2";
         long originalUpdatedAt=source.updatedAt;
         OkrRecord copy=OkrRecord.copyForNextYear(source);
